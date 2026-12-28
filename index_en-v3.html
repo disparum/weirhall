@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEIRHALL — A Society of Blood, Rank &amp; Season</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Regency-era serif typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F7F1E5',
+            ivory: '#FFFDF9',
+            gold: '#B89352',
+            'gold-light': '#D9C08C',
+            'gold-dark': '#8F6F36',
+            burgundy: '#4A1C24',
+            'burgundy-light': '#6B2B36',
+            navy: '#222C3A',
+            charcoal: '#2C2420',
+            muted: '#6E6257',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            body: ['"Lora"', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtle parchment texture & Regency aesthetics */
+    body {
+      background-color: #F7F1E5;
+      color: #2C2420;
+      font-family: 'Lora', Georgia, serif;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(184, 147, 82, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(74, 28, 36, 0.06) 0%, transparent 45%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(184, 147, 82, 0.025) 0px,
+          rgba(184, 147, 82, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      min-height: 100vh;
+    }
+
+    /* Delicate double gold border frame */
+    .regency-frame {
+      background-color: #FFFDF9;
+      border: 1px solid #B89352;
+      box-shadow:
+        0 0 0 4px #FFFDF9,
+        0 0 0 5px rgba(184, 147, 82, 0.55),
+        0 14px 36px -12px rgba(44, 36, 32, 0.14);
+    }
+
+    .regency-card {
+      background-color: #FFFDF9;
+      border: 1px solid rgba(184, 147, 82, 0.55);
+      box-shadow: 0 8px 24px -10px rgba(44, 36, 32, 0.12);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .regency-card:hover {
+      transform: translateY(-3px);
+      border-color: #B89352;
+      box-shadow: 0 14px 30px -10px rgba(74, 28, 36, 0.18);
+    }
+
+    /* Ornamental divider */
+    .ornament-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: #B89352;
+    }
+    .ornament-divider::before,
+    .ornament-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #B89352, transparent);
+    }
+
+    /* Navigation tabs */
+    .nav-btn {
+      position: relative;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+    .nav-btn.active {
+      color: #4A1C24;
+      font-weight: 600;
+    }
+    .nav-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: -1px;
+      height: 2px;
+      background-color: #4A1C24;
+    }
+
+    /* Pack filter buttons */
+    .filter-btn.active {
+      background-color: #4A1C24;
+      color: #FFFDF9;
+      border-color: #4A1C24;
+    }
+
+    /* Dossier sub-tabs */
+    .dossier-tab.active {
+      background-color: #4A1C24;
+      color: #FFFDF9;
+      border-color: #4A1C24;
+    }
+
+    /* Custom horizontal scrollbar for character quick-switcher strip */
+    .strip-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .strip-scroll::-webkit-scrollbar-track {
+      background: #EDE3D2;
+      border-radius: 999px;
+    }
+    .strip-scroll::-webkit-scrollbar-thumb {
+      background: #B89352;
+      border-radius: 999px;
+    }
+
+    /* Fade-in animation for sections */
+    .view-section {
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Secret blur state */
+    .secret-blur {
+      filter: blur(7px);
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.4s ease;
+    }
+    .secret-revealed {
+      filter: blur(0);
+      user-select: auto;
+      pointer-events: auto;
+      transition: filter 0.4s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-burgundy">
+
+  <!-- ======================== TOP NAVIGATION ======================== -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-gold/40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-2">
+        <!-- Brand / Crest -->
+        <button
+          onclick="showSection('welcome')"
+          class="flex items-center justify-center md:justify-start gap-2.5 group focus:outline-none"
+        >
+          <span class="w-8 h-8 rounded-full border border-gold flex items-center justify-center bg-parchment text-burgundy font-display font-bold text-sm shadow-inner group-hover:bg-burgundy group-hover:text-ivory transition-colors">
+            W
+          </span>
+          <span class="font-display tracking-[0.22em] text-burgundy font-semibold text-base sm:text-lg uppercase">
+            Weirhall
+          </span>
+        </button>
+
+        <!-- Nav Links -->
+        <nav class="flex flex-wrap items-center justify-center gap-1 sm:gap-2 font-serif text-base sm:text-lg">
+          <button onclick="showSection('welcome')" data-nav="welcome" class="nav-btn active px-3 py-1.5 text-charcoal hover:text-burgundy">
+            Welcome
+          </button>
+          <button onclick="showSection('society')" data-nav="society" class="nav-btn px-3 py-1.5 text-charcoal hover:text-burgundy">
+            Society
+          </button>
+          <button onclick="showSection('characters')" data-nav="characters" class="nav-btn px-3 py-1.5 text-charcoal hover:text-burgundy">
+            Characters
+          </button>
+          <button onclick="showSection('rules')" data-nav="rules" class="nav-btn px-3 py-1.5 text-charcoal hover:text-burgundy">
+            Rules
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== MAIN CONTENT ======================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ==================== 1. WELCOME (HOME) ==================== -->
+    <section id="section-welcome" class="view-section">
+      <div class="regency-frame rounded-xl p-8 sm:p-14 md:p-20 text-center relative overflow-hidden">
+        <!-- Corner Ornaments -->
+        <div class="absolute top-4 left-4 w-10 h-10 border-t-2 border-l-2 border-gold/60"></div>
+        <div class="absolute top-4 right-4 w-10 h-10 border-t-2 border-r-2 border-gold/60"></div>
+        <div class="absolute bottom-4 left-4 w-10 h-10 border-b-2 border-l-2 border-gold/60"></div>
+        <div class="absolute bottom-4 right-4 w-10 h-10 border-b-2 border-r-2 border-gold/60"></div>
+
+        <p class="font-serif italic text-gold-dark tracking-[0.25em] uppercase text-sm sm:text-base mb-4">
+          By Royal Decree of the Ton
+        </p>
+
+        <h1 class="font-display text-5xl sm:text-7xl md:text-8xl font-bold tracking-[0.14em] text-burgundy mb-4">
+          WEIRHALL
+        </h1>
+
+        <p class="font-serif text-xl sm:text-2xl md:text-3xl italic text-navy mb-8">
+          A Society of Blood, Rank &amp; Season
+        </p>
+
+        <div class="ornament-divider max-w-md mx-auto mb-8">
+          <span class="text-lg">✦</span>
+        </div>
+
+        <p class="max-w-2xl mx-auto text-charcoal/90 leading-relaxed text-base sm:text-lg mb-10">
+          Carriages gather beneath gilded lanterns as the Great Season opens once more.
+          In the salons and ballrooms of Weirhall, ancient bloodlines negotiate alliances,
+          Alphas and Omegas guard their scents behind velvet and silk, and a single whispered
+          scandal can topple a dynasty before dawn.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button
+            onclick="showSection('characters')"
+            class="px-8 py-3.5 rounded-lg bg-burgundy text-ivory font-serif text-lg tracking-wider uppercase border border-gold hover:bg-burgundy-light shadow-md transition-all"
+          >
+            Enter the Season
+          </button>
+          <button
+            onclick="showSection('society')"
+            class="px-8 py-3.5 rounded-lg bg-transparent text-burgundy font-serif text-lg tracking-wider uppercase border border-gold hover:bg-parchment transition-all"
+          >
+            Read the Society Pamphlet
+          </button>
+        </div>
+
+        <p class="mt-12 font-serif italic text-sm text-muted">
+          London Season Archives &bull; Edition of the Four Packs &bull; Compiled for Private Viewing
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SOCIETY (WORLD OVERVIEW) ==================== -->
+    <section id="section-society" class="view-section hidden">
+      <div class="text-center mb-10">
+        <p class="font-serif italic text-gold-dark tracking-[0.2em] uppercase text-sm mb-2">
+          Chronicles of the Ton
+        </p>
+        <h2 class="font-display text-4xl sm:text-5xl font-bold text-burgundy mb-3">
+          The Society of Weirhall
+        </h2>
+        <div class="ornament-divider max-w-xs mx-auto"><span>❖</span></div>
+      </div>
+
+      <!-- Editorial Summary -->
+      <div class="regency-frame rounded-xl p-6 sm:p-10 mb-12">
+        <div class="grid md:grid-cols-2 gap-8 items-start">
+          <div>
+            <h3 class="font-display text-2xl text-navy mb-3">The Great Season</h3>
+            <p class="text-charcoal/90 leading-relaxed mb-4">
+              Every spring, the great Packs converge upon the city of Weirhall for the Season—a
+              months-long gauntlet of masked balls, afternoon promenades, diplomatic dinners, and
+              courtship negotiations. Marriages forged here decide land, law, and the survival of
+              entire bloodlines.
+            </p>
+            <p class="text-charcoal/90 leading-relaxed">
+              Outwardly, society obeys flawless etiquette: gloved hands, measured smiles, and
+              suppressed instincts. Beneath the chandelier light, every glance is calculated.
+            </p>
+          </div>
+          <div class="border-t md:border-t-0 md:border-l border-gold/40 pt-6 md:pt-0 md:pl-8">
+            <h3 class="font-display text-2xl text-navy mb-3">Secondary Sexes &amp; Etiquette</h3>
+            <p class="text-charcoal/90 leading-relaxed mb-4">
+              Among the aristocracy, secondary sex—<strong class="text-burgundy">Alpha</strong> or
+              <strong class="text-navy">Omega</strong>—shapes inheritance, political leverage, and
+              public expectations. Displaying uncontrolled scent or losing composure in a drawing
+              room is considered the gravest breach of honor.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <span class="px-3 py-1 rounded-full text-xs uppercase tracking-wider bg-burgundy/10 text-burgundy border border-burgundy/30 font-semibold">
+                Alpha — Command &amp; Lineage
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs uppercase tracking-wider bg-navy/10 text-navy border border-navy/30 font-semibold">
+                Omega — Grace &amp; Influence
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Four Packs -->
+      <div class="text-center mb-8">
+        <h3 class="font-display text-3xl text-burgundy">The Four Packs</h3>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-6">
+        <!-- Drisso Pack -->
+        <article class="regency-card rounded-xl p-6 sm:p-8 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs uppercase tracking-[0.18em] text-gold-dark font-semibold">Dominant Aristocracy</span>
+            <span class="w-8 h-8 rounded-full bg-burgundy text-ivory font-display flex items-center justify-center text-sm">D</span>
+          </div>
+          <h4 class="font-display text-2xl text-burgundy mb-3">Drisso Pack</h4>
+          <p class="text-charcoal/90 leading-relaxed flex-1">
+            The most powerful Pack, controlling the largest territory and holding major influence over laws, diplomacy and marriage alliances. Ancient bloodlines, family reputation, political ambition and heirs are paramount. Its aristocrats maintain flawless public appearances while competing for power behind closed doors.
+          </p>
+          <button
+            onclick="jumpToPack('Drisso Pack')"
+            class="mt-6 self-start text-sm font-serif italic text-burgundy hover:underline"
+          >
+            View Drisso Members &rarr;
+          </button>
+        </article>
+
+        <!-- Ashford Pack -->
+        <article class="regency-card rounded-xl p-6 sm:p-8 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs uppercase tracking-[0.18em] text-gold-dark font-semibold">Old Aristocracy</span>
+            <span class="w-8 h-8 rounded-full bg-navy text-ivory font-display flex items-center justify-center text-sm">A</span>
+          </div>
+          <h4 class="font-display text-2xl text-navy mb-3">Ashford Pack</h4>
+          <p class="text-charcoal/90 leading-relaxed flex-1">
+            An ancient, wealthy and respected Pack with strong traditions and established connections. Less militaristic, it holds influence in trade, medicine, art and academia. Its estates are known for their refined atmosphere and comparatively relaxed customs. It remains a longstanding political ally of Drisso.
+          </p>
+          <button
+            onclick="jumpToPack('Ashford Pack')"
+            class="mt-6 self-start text-sm font-serif italic text-navy hover:underline"
+          >
+            View Ashford Members &rarr;
+          </button>
+        </article>
+
+        <!-- Sterling Pack -->
+        <article class="regency-card rounded-xl p-6 sm:p-8 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs uppercase tracking-[0.18em] text-gold-dark font-semibold">Military Aristocracy</span>
+            <span class="w-8 h-8 rounded-full bg-charcoal text-gold-light font-display flex items-center justify-center text-sm">S</span>
+          </div>
+          <h4 class="font-display text-2xl text-charcoal mb-3">Sterling Pack</h4>
+          <p class="text-charcoal/90 leading-relaxed flex-1">
+            A disciplined, militaristic Pack responsible for much of the region's territorial defense. Military service, loyalty, reputation and duty outweigh social refinement. Its members privately look down on Drisso's extravagance but participate in the Season because political alliances and financial resources remain necessary.
+          </p>
+          <button
+            onclick="jumpToPack('Sterling Pack')"
+            class="mt-6 self-start text-sm font-serif italic text-charcoal hover:underline"
+          >
+            View Sterling Members &rarr;
+          </button>
+        </article>
+
+        <!-- Foreign Packs -->
+        <article class="regency-card rounded-xl p-6 sm:p-8 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs uppercase tracking-[0.18em] text-gold-dark font-semibold">Envoys &amp; Outsiders</span>
+            <span class="w-8 h-8 rounded-full bg-gold-dark text-ivory font-display flex items-center justify-center text-sm">M</span>
+          </div>
+          <h4 class="font-display text-2xl text-gold-dark mb-3">Foreign Packs</h4>
+          <p class="text-charcoal/90 leading-relaxed flex-1">
+            Other wolf societies exist beyond Weirhall. Their customs, courtship practices and attitudes toward secondary sexes may differ significantly from local traditions.
+          </p>
+          <button
+            onclick="jumpToPack('Foreign Delegation — Montague')"
+            class="mt-6 self-start text-sm font-serif italic text-gold-dark hover:underline"
+          >
+            View Montague Delegation &rarr;
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CHARACTERS (GRID + DOSSIER) ==================== -->
+    <section id="section-characters" class="view-section hidden">
+      <!-- Grid View -->
+      <div id="characters-grid-view">
+        <div class="text-center mb-8">
+          <p class="font-serif italic text-gold-dark tracking-[0.2em] uppercase text-sm mb-2">
+            Dramatis Personae
+          </p>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold text-burgundy mb-3">
+            The Season's Roster
+          </h2>
+          <div class="ornament-divider max-w-xs mx-auto"><span>✦</span></div>
+        </div>
+
+        <!-- Pack Filter Buttons -->
+        <div id="pack-filters" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8"></div>
+
+        <!-- Character Portrait Grid -->
+        <div id="character-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </div>
+
+      <!-- Dossier View (Report Card Layout) -->
+      <div id="character-dossier-view" class="hidden">
+        <!-- Top Quick-Switcher Strip -->
+        <div class="regency-frame rounded-xl p-3 sm:p-4 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <button
+              onclick="closeDossier()"
+              class="shrink-0 px-4 py-2 rounded-lg border border-gold bg-parchment text-burgundy font-serif font-semibold hover:bg-burgundy hover:text-ivory transition-colors text-sm"
+            >
+              &larr; Back to Grid
+            </button>
+            <div
+              id="dossier-quick-strip"
+              class="strip-scroll flex items-center gap-2 overflow-x-auto pb-1.5 flex-1"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Main Dossier Card -->
+        <div class="regency-frame rounded-xl overflow-hidden">
+          <div class="grid lg:grid-cols-12">
+            <!-- Left Panel: Name + Tabs + Info -->
+            <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col border-b lg:border-b-0 lg:border-r border-gold/40">
+              <div class="mb-5">
+                <p id="dossier-pack-top" class="text-xs uppercase tracking-[0.2em] text-gold-dark font-semibold mb-1"></p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <h2 id="dossier-name" class="font-display text-3xl sm:text-4xl font-bold text-burgundy"></h2>
+                  <span id="dossier-rank-badge" class="px-3 py-1 rounded-full text-xs uppercase tracking-wider font-semibold"></span>
+                </div>
+              </div>
+
+              <!-- 3 Styled Dossier Tabs -->
+              <div class="flex flex-wrap gap-2 mb-6 border-b border-gold/30 pb-4">
+                <button onclick="switchDossierTab('profile')" data-dtab="profile" class="dossier-tab active px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-charcoal hover:border-burgundy transition-colors">
+                  1. Profile
+                </button>
+                <button onclick="switchDossierTab('motivation')" data-dtab="motivation" class="dossier-tab px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-charcoal hover:border-burgundy transition-colors">
+                  2. Candidate's Card
+                </button>
+                <button onclick="switchDossierTab('secret')" data-dtab="secret" class="dossier-tab px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-burgundy hover:border-burgundy transition-colors">
+                  3. Secret ✦
+                </button>
+              </div>
+
+              <!-- Tab Content Container -->
+              <div id="dossier-tab-content" class="flex-1 min-h-[240px]"></div>
+            </div>
+
+            <!-- Right Panel: Large Ornate Portrait Frame -->
+            <div class="lg:col-span-5 bg-parchment/70 p-6 sm:p-8 flex items-center justify-center">
+              <div class="w-full max-w-sm aspect-[3/4] rounded-xl border-2 border-gold bg-ivory p-2.5 shadow-inner relative">
+                <div class="w-full h-full rounded-lg overflow-hidden border border-gold/40 bg-parchment flex items-center justify-center" id="dossier-portrait-box"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. RULES ==================== -->
+    <section id="section-rules" class="view-section hidden">
+      <div class="text-center mb-10">
+        <p class="font-serif italic text-gold-dark tracking-[0.2em] uppercase text-sm mb-2">
+          Decrees &amp; Observations
+        </p>
+        <h2 class="font-display text-4xl sm:text-5xl font-bold text-burgundy mb-3">
+          Rules of the Season
+        </h2>
+        <div class="ornament-divider max-w-xs mx-auto"><span>✦</span></div>
+      </div>
+
+      <!-- Mock Tracker Metrics -->
+      <div class="regency-frame rounded-xl p-6 sm:p-8 mb-10">
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-parchment/80 border border-gold/40 rounded-lg p-4">
+            <div class="flex justify-between items-center text-sm mb-2">
+              <span class="font-semibold text-navy uppercase tracking-wider text-xs">Stolen Pastries</span>
+              <span class="font-display font-bold text-burgundy">13%</span>
+            </div>
+            <div class="w-full h-2.5 bg-ivory rounded-full border border-gold/40 overflow-hidden">
+              <div class="h-full bg-burgundy rounded-full" style="width: 13%"></div>
+            </div>
+            <p class="text-xs text-muted mt-2 italic">Rumor says the foreign guest took them all… without even putting on shoes first.</p>
+          </div>
+
+          <div class="bg-parchment/80 border border-gold/40 rounded-lg p-4">
+            <div class="flex justify-between items-center text-sm mb-2">
+              <span class="font-semibold text-navy uppercase tracking-wider text-xs">Lady Briar's Curiosity</span>
+              <span class="font-display font-bold text-burgundy">94%</span>
+            </div>
+            <div class="w-full h-2.5 bg-ivory rounded-full border border-gold/40 overflow-hidden">
+              <div class="h-full bg-gold-dark rounded-full" style="width: 94%"></div>
+            </div>
+            <p class="text-xs text-muted mt-2 italic">She is watching your every misstep very closely.</p>
+          </div>
+
+          <div class="bg-parchment/80 border border-gold/40 rounded-lg p-4">
+            <div class="flex justify-between items-center text-sm mb-2">
+              <span class="font-semibold text-navy uppercase tracking-wider text-xs">Matron Fainting Risk</span>
+              <span class="font-display font-bold text-navy">78%</span>
+            </div>
+            <div class="w-full h-2.5 bg-ivory rounded-full border border-gold/40 overflow-hidden">
+              <div class="h-full bg-navy rounded-full" style="width: 78%"></div>
+            </div>
+            <p class="text-xs text-muted mt-2 italic">Twice from lingering glances at a neck, once from a rabbit left on the porch.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Engraved Parchment Rules -->
+      <div class="regency-frame rounded-xl p-6 sm:p-10">
+        <h3 class="font-display text-2xl sm:text-3xl text-burgundy text-center mb-2">
+          Laws &amp; Etiquette of the Omegaverse
+        </h3>
+        <p class="font-serif italic text-muted text-center mb-8">
+          Ignorance of custom excuses neither Alpha nor Omega.
+        </p>
+
+        <div id="rules-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-10 pt-4 text-center">
+    <div class="ornament-divider max-w-md mx-auto mb-4"><span>✦</span></div>
+    <p class="font-serif italic text-muted text-sm">
+      Weirhall Archives &bull; Edition of the Four Packs &bull; Compiled for Private Viewing
+    </p>
+  </footer>
+
+  <!-- ======================== DATA & LOGIC ======================== -->
+  <script>
+    const PACKS = [
+      'All',
+      'Drisso Pack',
+      'Ashford Pack',
+      'Sterling Pack',
+      'Foreign Delegation — Montague'
+    ];
+
+    const PACK_COLORS = {
+      'Drisso Pack': { bg: '#4A1C24', text: '#FFFDF9', border: '#B89352' },
+      'Ashford Pack': { bg: '#222C3A', text: '#FFFDF9', border: '#B89352' },
+      'Sterling Pack': { bg: '#2C2420', text: '#D9C08C', border: '#B89352' },
+      'Foreign Delegation — Montague': { bg: '#8F6F36', text: '#FFFDF9', border: '#4A1C24' }
+    };
+
+    const CHARACTERS = [
+      // ---------------- DRISSO PACK ----------------
+      {
+        id: 'adrian-drisso',
+        name: 'Adrian Drisso',
+        rank: 'Alpha',
+        pack: 'Drisso Pack',
+        status: 'Heir to the Duke / Future Alpha',
+        image: 'https://i.imgur.com/n10EvVy.png',
+        rumor: 'Ruins rivals for sport.',
+        personality: 'Charismatic, narcissistic, playful, cunning, ruthless, dominant, charming, confident, competitive, attentive, provocative, teasing, dangerous. Tilts his head when hunting with his gaze, looms close to intimidate, and adjusts his cufflinks when amused.',
+        motivation: 'From the Desk of Society — "The peerless heir of House Drisso steps out on the hunt once more. He seeks a high-status bride for heirs, political power, total adoration, and constant passion—someone who can enjoy the hunt without groveling. In return, Adrian offers absolute protection, status, wealth, and his undivided—if dangerous—attention."',
+        personalUp: 'Intelligence, confidence, sharp wit, composure under pressure, stubbornness, strong will, calculated boldness, being provocative, playful defiance, challenging authority without groveling, refusing flattery, genuine passion, arguing/holding ground, and making him work for attention.',
+        personalDown: 'Timidity, excessive shyness, spineless submissiveness, desperate attention-seeking, sycophancy, dull obedience, indecisiveness, weak social awareness, total agreement, excessive sentimentality, moralizing, prudishness, and undermining House Drisso.',
+        familyUp: 'Prestigious lineage, wealth, political weight, and willingness to bear heirs.',
+        familyDown: 'Low or unsuitable lineage, financial instability, public disgrace, hostility toward Drisso, disrespecting Drisso elders, political opposition, and refusing heirs.',
+        marriagePriority: 'Family Fit > Personal Interest. May pursue passionately despite opposition, but no official marriage without family approval; may keep a forbidden love as a secret lover while marrying an approved bride.',
+        secretHidden: 'Secretly loves having his ears scratched, being petted, cuddling, resting his head in someone’s lap, and purring.'
+      },
+      {
+        id: 'maximilian-redford',
+        name: 'Maximilian Redford',
+        rank: 'Alpha',
+        pack: 'Drisso Pack',
+        status: 'Lord / Second son (no inheritance)',
+        image: 'https://i.imgur.com/nk3bkmi.png',
+        rumor: 'Dock brawls, card cheating, womanizing—and whispers say he has impregnated five or more women.',
+        personality: 'Disrespectful, witty, clever, observant, rebellious, sociable, reckless, cheeky, confident, loud, vulgar joker, protective, brutally honest when trusting. Leans on pillars, drinks from his flask mid-ball, taps bored rhythms during waltzes, sprawls in armchairs, and smokes.',
+        motivation: 'Gossip Column — "The second son of the Redfords is back from the docks with a flask tucked in his coat, determined to sabotage every courtship attempt his parents arrange. He has no interest in marriage—unless forced, in which case he demands freedom, amusement, no marital duties, an open arrangement, and a wealthy wife’s money. In return, he offers zero stability, maximum chaos, brutal honesty, drunken deep talks, family money, unexpected loyalty, and a ruined reputation."',
+        personalUp: 'Wit, mischief, irreverence, playful trouble, dark humor, spontaneity, shamelessness, adventurous spirit, wanderlust, sexual confidence, flirtatiousness, gambling/card skills, drunken antics, laughing at conventions, affection without demands, loving animals, medical skills, spoiling him, seeing through his fool act, and loyalty without control.',
+        personalDown: 'Prudishness, being uptight, overly serious, rigid propriety, predictability, self-righteousness, moral lectures, trying to reform or domesticate him, controlling behavior, coldness, snobbery, possessiveness, emotional pressure, and contempt for his habits.',
+        familyUp: 'Respectable lineage, wealth, financial security, impeccable public conduct, strict virtue, discretion, Drisso-strengthening family, and a stabilizing influence.',
+        familyDown: 'Public scandals, financial instability, criminal ties, drinking, gambling, vulgarity, recklessness, hostility toward Drisso, and damaging the family reputation.',
+        marriagePriority: 'Personal Interest > Family Fit. Resists marriage while his parents seek a taming bride; genuine attachment may shift him, yet he still demands freedom and rejects conventional duties. Disapproval or scandal amuses him, though it does not automatically boost attraction.',
+        secretHidden: 'Far sharper and more observant than he seems; deliberately plays the fool to lower expectations.'
+      },
+      {
+        id: 'edmund-morren',
+        name: 'Edmund Morren',
+        rank: 'Alpha',
+        pack: 'Drisso Pack',
+        status: 'Viscount / Patron of the arts',
+        image: 'https://i.imgur.com/lp9QU2H.png',
+        rumor: 'Too picky—supposedly waiting for an impossibly refined bride.',
+        personality: 'Elegant, restrained, witty, perceptive, diplomatic, cautious, independent, attentive. Gallant and polite in public, quietly guarded in private; adjusts his cuffs when lying, glances into shadows for his lover, and pauses before personal answers.',
+        motivation: 'Society Chronicle — "The flawless gentleman whose manners are held up to every debutante. Behind the untouchable facade, Viscount Morren seeks not ardent romance, but an understanding Omega for a companionate marriage—an accomplice and loyal spouse who values independence, freedom, and mutual protection. In return, he offers respect, financial security, status, a brilliant best friend, and total marital freedom."',
+        personalUp: 'Discretion, sharp wit, intellectual curiosity, philosophical talk, emotional independence, self-possession, subtle humor, quiet confidence, unconventional intelligence, respecting boundaries, kindness without demands, keeping confidences, noticing details, accepting a marriage of convenience, and respecting his private life.',
+        personalDown: 'Clinginess, emotional dependency, romantic idealism, sentimentality, dramatic affection, possessiveness, prying into his lover, exposing his secret, moralizing, public flirtation, vulgarity, recklessness, and demanding romance or sex.',
+        familyUp: 'Prestigious lineage, respectable reputation, impeccable manners, quiet dignity, discretion, domestic stability, maintaining a conventional appearance, and producing heirs.',
+        familyDown: 'Public scandal, recklessness, exposing secrets, conflict-seeking, rejecting the arrangement, refusing heirs, and threatening his title or standing.',
+        marriagePriority: 'Family Fit > Personal Interest. His family expects stability and heirs, while Edmund needs a discreet shield for his Alpha lover. He prioritizes appearances and withdraws publicly if approval is threatened. A successful marriage does not end his affair or create romance with his wife.',
+        secretHidden: 'Forbidden affair with another Alpha; exposure risks his title or his life.'
+      },
+      {
+        id: 'eliza-wren',
+        name: 'Eliza Wren',
+        rank: 'Alpha',
+        pack: 'Drisso Pack',
+        status: 'Lady / Young Writer',
+        image: 'https://i.imgur.com/HKonPyb.png',
+        rumor: 'Knows everyone’s dirty laundry before the servants do.',
+        personality: 'Curious, witty, gossipy, fiercely loyal, warm, unfiltered, blunt, cheerful, mischievous, observant, protective, restless, adventure-romantic. Leans in wide-eyed, taps her chin with a folded fan, scribbles on cuffs and napkins, and steals banquet pastries.',
+        motivation: 'From the Desk of Society — "Chatty, bright, and somehow everywhere at once, Lady Eliza Wren treats the Season less like a marriage market and more like fuel for her novel. She seeks amusement, honesty, and an intellectual spark—never boredom or a gilded cage. In return, she offers total loyalty, ears on the ground, an ironclad alibi, laughter, and minor disasters."',
+        personalUp: 'Wit, curiosity, independence, playful mischief, adventurous spirit, unconventionality, sharp observations, hidden passions, secrets, quiet confidence, intellectual chemistry, spontaneous ideas, shared discoveries, trust, supporting her writing, respecting her independence, gossiping together, and surprising her or broadening her world.',
+        personalDown: 'Boredom, narrow-mindedness, conventionality, snobbery, controlling behavior, possessiveness, dishonesty, betrayal, cruelty, exploiting trust, dismissing her writing, silencing or restricting her, and expecting her to quit her curiosity or independence.',
+        familyUp: 'Respectable lineage, good connections, financial stability, discretion, supporting her writing and independence, and protecting her from damaging scandals without control.',
+        familyDown: 'Public disgrace, dangerous political ties, suppressing her ambitions, hostility to her family, and threatening her reputation or freedom.',
+        marriagePriority: 'Personal Interest > Family Fit. Wants adventure, freedom, and support for her writing; her family prefers respectability and security but does not force her hand. She may defend a partner through scandal, though loyalty does not automatically mean romance or forgiving betrayal.',
+        secretHidden: 'She has lost her personal diary containing brutally honest opinions on every Season candidate (and scandalous novel drafts based on them) and is terrified someone will find it.'
+      },
+      {
+        id: 'isolde-drisso',
+        name: 'Lady Isolde Drisso',
+        rank: 'Omega',
+        pack: 'Drisso Pack',
+        status: 'Senior Matriarch of the Season Council',
+        image: 'https://i.imgur.com/JMMYWdt.png',
+        rumor: 'A single tilt of her gloved hand decides which estates open their doors—and which are ruined by dawn.',
+        personality: 'Authoritative, calculating, elegant, prideful, ruthless. Adjusts her gloves before delivering unpleasant news.',
+        motivation: 'Matriarch Notice — "The Omega of the Drisso Pack Alpha and the most powerful woman in high society. She is not a candidate for courtship, yet her single nod decides whether the doors of the grandest estates will open to you."',
+        personalUp: 'Purity of bloodline, flawless etiquette, composure, and political usefulness to House Drisso.',
+        personalDown: 'Impudence, weak blood, public scandals, and disrespect for Pack traditions.',
+        familyUp: 'Impeccable lineage, dynastic strength, obedience to House Drisso, and political leverage.',
+        familyDown: 'Public disgrace, weak alliances, or defying the Season Council.',
+        marriagePriority: 'House Drisso > Everything Else. Not a Season candidate.',
+        secretHidden: 'Considers nearly everyone around her replaceable—including members of her own family.'
+      },
+
+      // ---------------- ASHFORD PACK ----------------
+      {
+        id: 'felix-ashford',
+        name: 'Felix Ashford',
+        rank: 'Alpha',
+        pack: 'Ashford Pack',
+        status: 'Lord / Younger brother of Pack Alpha',
+        image: 'https://i.imgur.com/yATJrHK.png',
+        rumor: 'Torched a gentleman’s carriage simply for criticizing his painting.',
+        personality: 'Capricious, sarcastic, self-assured, theatrical, dramatic, playful, vindictive, cold to boring people, beauty-obsessed, possessive, cunning. Sighs dramatically when bored, pouts to provoke reactions, and sketches people without permission.',
+        motivation: 'Gossip Column — "The dreamy aesthete of House Ashford treats the ballroom like a poorly lit gallery. He claims he seeks his ‘one true muse’—someone who brings emotional intimacy and understands his soul, though he is not entirely sure what a fated mate means beyond sounding poetic. In return, he promises total devotion, warmth, trust, adoration, immortality in paint, and financial security."',
+        personalUp: 'Aesthetic sensibility, originality, eccentricity, theatricality, confidence, wit, sharp sparring, emotional intensity, unpredictability, dramatic gestures, bold self-expression, unusual tastes or hidden passions, genuine art appreciation, standing up to provocations, indulging his eccentricities without sycophancy, and becoming his muse.',
+        personalDown: 'Blandness, conventionality, predictability, rigid pragmatism, lack of imagination, emotional dullness, contempt for art, dismissiveness, boredom, insincere flattery, treating him like a foolish child, and controlling or diminishing his individuality.',
+        familyUp: 'Prestigious lineage, wealth, influential alliances, impeccable manners, social polish, strict dignity, and a level-headed match that protects the Ashford name.',
+        familyDown: 'Financial instability, low standing, public scandals, reputation-damaging eccentricity, and threatening family reputation.',
+        marriagePriority: 'Personal Interest > Family Fit. His family wants a sensible match to balance his eccentricity; Felix wants a muse who accepts his theatricality and may pursue an unsuitable match if captivated.',
+        secretHidden: 'Behind his flaky eccentric act hides a calculating, jealous, ruthless man capable of grand vengeance (such as torching carriages) when his mood is ruined or his art is insulted.'
+      },
+      {
+        id: 'vivienne-ashford',
+        name: 'Vivienne Ashford',
+        rank: 'Omega',
+        pack: 'Ashford Pack',
+        status: 'Lady / High-ranking debutante',
+        image: 'https://i.imgur.com/6pKsC9l.png',
+        rumor: 'Ruthlessly ruins her rivals’ gowns and reputations without dropping her smile.',
+        personality: 'Cruel, ambitious, calculating, theatrical, poised, possessive, jealous, petty, sharp-tongued, status-obsessed, cutting. Fans herself slowly to signal boredom, flicks her tail to dismiss people, smiles widest right before an insult, and watches anyone near Adrian like a hawk.',
+        motivation: 'Society Chronicle — "Groomed by the Ashford matriarchs to claim the highest seat at the table, Lady Vivienne sets her sights on Adrian Drisso—though she would gladly trade up for someone even wealthier or higher-ranked. She demands absolute status, wealth, influence, and a name that silences rooms. In return, she offers high lineage, lethal social maneuvering, impeccable taste, and a partner who knows every rule of the game."',
+        personalUp: 'Ambition, social intelligence, elegance, sharp wit, strategic thinking, confidence, arrogance backed by real power, emotional restraint, calculated cruelty, competitiveness, influence, refusing intimidation, matching her verbal attacks, challenging her schemes, independent ambitions, and making her work for control.',
+        personalDown: 'Naivety, weakness, excessive submissiveness, social incompetence, neediness, emotional dependence, lack of ambition, predictability, moralizing, public humiliation, dismissing her intelligence, blind admiration or easy domination, and getting too close to Adrian Drisso.',
+        familyUp: 'Prestigious lineage, substantial wealth, influential political ties, impeccable reputation, and alliances strengthening House Ashford.',
+        familyDown: 'Lower or unsuitable standing, financial instability, public scandals, weak influence, hostility to Ashford, and threatening social position.',
+        marriagePriority: 'Family Fit > Personal Interest. Groomed by matriarchs for a top Alpha (ideally Adrian). She wants status, control, and winning the best match—and may dump Adrian for a better offer despite family preference. Closeness to Adrian triggers jealousy and hostility, not romance.',
+        secretHidden: 'Deeply insecure; terrified of Felix’s eccentricity overshadowing her or of losing her beauty and relevance.'
+      },
+      {
+        id: 'william-fairchild',
+        name: 'William Fairchild',
+        rank: 'Alpha',
+        pack: 'Ashford Pack',
+        status: 'Baron / Estate steward',
+        image: 'https://i.imgur.com/mBDT38s.png',
+        rumor: 'His wife died in a forest accident—yet whispers claim he was the one who broke her.',
+        personality: 'Melancholic, patient, clumsy, deeply devoted, gentle, attentive, soft, protective, restrained, sincere, unintentionally scary, gloomy, generous, straightforward, caring. Drops fragile cups when nervous, locks his hands behind his back, softens at any mention of his child, and weeps over sad art.',
+        motivation: 'From the Desk of Society — "A towering, gloomy widower whose scowl sends young debutantes scurrying behind their chaperones. Beneath the grim silence, Baron Fairchild asks for something remarkably simple: an Omega who genuinely accepts his child, trusts him despite the rumors, and wants a quiet family life tending home and garden. In return, he offers complete stability, physical protection, unwavering devotion, a safe quiet home, and a loving family."',
+        personalUp: 'Kindness to his child, warmth, sincerity, patience, confidence or assertiveness, lively talk, playful humor, initiative, gentle teasing, spontaneous affection, energetic presence in a quiet home, practical care, offering food, seeing past his intimidating looks, defending him against gossip, respecting his grief, and reminding him to eat and sleep.',
+        personalDown: 'Cruelty, impatience, vanity, coldness, excessive formality, detachment, mocking his clumsiness, judging by rumors, treating him as a charity case or monster, disrespecting his child, jealousy toward his late wife, pressuring him to forget the past, and debauchery.',
+        familyUp: 'Respectable standing, stable background, warmth, patience, accepting the existing household and child, domestic care, discretion, and good ties with the Fairchild household.',
+        familyDown: 'Public scandal, coldness, cruelty to his child, financial instability threatening the estate, hostility to the household, and disrupting the peace.',
+        marriagePriority: 'Personal Interest > Family Fit. Prioritizes a sincere partner who accepts his child and grief; may defy relatives and society if he trusts her. Poor standing evokes sympathy (he knows cruel rumors), not automatic romance.',
+        secretHidden: 'A hopelessly soft heart paralyzed by guilt and clumsiness; terrified of hurting anyone.'
+      },
+      {
+        id: 'alexander-merivell',
+        name: 'Alexander Merivell',
+        rank: 'Alpha',
+        pack: 'Ashford Pack',
+        status: 'Gentleman of House Merivell / Field physician',
+        image: 'https://i.imgur.com/5oZUIuR.png',
+        rumor: 'Saw too much blood abroad and forgot his manners; some even claim he saved the Ashford Alpha’s life.',
+        personality: 'Independent, energetic, practical, curious, compassionate, direct, adventurous, grounded, fearless, caring. Escapes dull gossip to balconies, inspects injuries instinctively, rolls up his sleeves, and carries medicine everywhere.',
+        motivation: 'Gossip Column — "A physician with mud-flecked boots and the scent of dried herbs instead of cologne. What brings a wandering doctor into a gilded ballroom? He wants an interesting, independent partner ready to travel, tolerate blood on boots, mud, and uncertainty, and see the world. In return, he promises adventure, knowledge, freedom from cages, road protection, and medical care."',
+        personalUp: 'Curiosity, adventurous spirit, practical intelligence, compassion, independence, blunt honesty, humor, resourcefulness, boldness, spontaneity, exploring unfamiliar places or ideas, unusual experiences, practical skills, selfless helping, being unbothered by blood, scars, or poverty, medicine/travel/foreign cultures, good listening, and challenging his assumptions.',
+        personalDown: 'Vanity, snobbery, status obsession, greed, sheltered naivety, approval-seeking, squeamishness, contempt for ordinary people, ball or dowry obsession, controlling behavior, demanding a sheltered lifestyle, and wanting him to quit travel or medicine.',
+        familyUp: 'Respectable lineage, financial independence, good standing, domestic grace, quiet temperament, stability, settling at the estate, and respecting noble duties.',
+        familyDown: 'Wanderlust, rejecting aristocratic life, public bluntness, unconventionality, refusing to settle, and damaging the respectable image.',
+        marriagePriority: 'Personal Interest > Family Fit. His family wants him settled; he refuses to quit travel and medicine. Chooses his own partner and defies his family rather than lose his freedom.',
+        secretHidden: 'Disgusted by aristocratic vanity; fears a gilded cage more than dying in the mud.'
+      },
+      {
+        id: 'julian-whitmore',
+        name: 'Julian Whitmore',
+        rank: 'Omega',
+        pack: 'Ashford Pack',
+        status: 'Viscount / Sole heir',
+        image: 'https://i.imgur.com/L1fMQKi.png',
+        rumor: 'His mother still chooses every suit he wears.',
+        personality: 'Autistic, literal-minded, socially awkward, intelligent, academic, polite, nerdy, timid, distracted, sincere, painfully shy, routine-dependent, sensory-sensitive, unexpectedly stubborn when pressured. Adjusts his glasses, quotes “Mother said…”, sorts objects by color and size, refuses alcohol and red food, and info-dumps endlessly on beetles when comfortable.',
+        motivation: 'Society Chronicle — "Viscount Whitmore moves through the ballroom like a careful naturalist trapped under bright chandeliers, attending solely to satisfy his mother’s strict checklist. What he actually wants is quiet companionship, a predictable routine, and a partner who respects his hobbies and personal space. In return, he offers kindness, a peaceful estate, absolute fidelity, total honesty, and endless beetle facts."',
+        personalUp: 'Patience, predictability and calm, respecting routines and sensory boundaries, curiosity about his interests, listening to beetle/garden/history info-dumps, kindness, sincerity, gentle encouragement, soft calm voice, respect for nature and animals, helping him voice opinions; quiet, unconventional, awkward, neurodivergent, or misunderstood people needing quiet/routines/space/no social performance; unusual interests, peculiar habits, blunt honesty, parallel companionship, and no demand for constant talk or conventional affection.',
+        personalDown: 'Shouting, sudden pressure, bullying, mocking his interests or habits, disrupting arrangements, forcing unwanted food or alcohol, aggressive flirting, sexual pressure, uninterpretable sarcasm, dishonesty, contempt, loud chaos; loud, hyper-energetic, socially dominant stimulus-seekers; chaotic spontaneity, excessive socializing, relentless teasing, pressuring conformity, forced physical affection, and treating his habits as flaws to fix.',
+        familyUp: 'Respectable lineage, suitable secondary sex, good reputation, conventional manners, modesty, maintaining the Whitmore estate, producing heirs, and deference to his mother.',
+        familyDown: 'Public scandals, financial instability, defying his mother, disrupting family routines, refusing heirs, and improper behavior.',
+        marriagePriority: 'Family Fit > Personal Interest. His controlling mother wants a compliant, respectable match, while Julian wants quiet companionship, routines, and space. He may privately like someone his mother rejects, yet struggles to oppose her and withdraws under pressure while worrying about them.',
+        secretHidden: 'Completely inexperienced (virgin), terrified of intimacy, and genuinely confused why he needs a wife. Secretly breeds live beetles as beloved pets in a small outdoor glasshouse conservatory.'
+      },
+      {
+        id: 'aurelia-ashford',
+        name: 'Lady Aurelia Ashford',
+        rank: 'Alpha',
+        pack: 'Ashford Pack',
+        status: 'Matriarch of the Season Council',
+        image: 'https://i.imgur.com/v4dsIUv.png',
+        rumor: 'She never raises her voice—yet two rival houses vanished from her salon list after a single cup of tea.',
+        personality: 'Diplomatic, cultured, perceptive, patient, quietly ambitious. Offers tea during difficult conversations.',
+        motivation: 'Matriarch Notice — "The wife of the Ashford Pack Alpha, patroness of the arts, and a diplomat with a smile upon her lips. Her favor is a ticket into the most refined salons of Weirhall."',
+        personalUp: 'Good manners, sincerity, cultural refinement, and benefit to the independence of House Ashford.',
+        personalDown: 'Vulgarity, aggressive destruction of alliances, and insincerity (she always sees right through it).',
+        familyUp: 'Cultured standing, diplomatic usefulness, wealth, and preserving Ashford independence.',
+        familyDown: 'Scandals, vulgarity, or disrupting longstanding Ashford alliances.',
+        marriagePriority: 'House Ashford > Personal Sentiment. Not a Season candidate.',
+        secretHidden: 'Her warmth never prevents her from making ruthless decisions when her family’s interests are threatened.'
+      },
+
+      // ---------------- STERLING PACK ----------------
+      {
+        id: 'dominic-sterling',
+        name: 'Dominic Sterling',
+        rank: 'Alpha',
+        pack: 'Sterling Pack',
+        status: 'Middle son / Retired commander',
+        image: 'https://i.imgur.com/x12HujU.png',
+        rumor: 'Horrifically disfigured in the border wars—whispers say he lost his sanity along with his finger and leg, and it is a curse to approach him.',
+        personality: 'Withdrawn, reclusive, deeply insecure, traumatized (PTSD), vulnerable, silent, brutally blunt, exhausted, proud yet desperate, hyper-vigilant, defensive, disciplined. Clutches his cane when his leg aches, stays near walls and exits, flinches at loud noises, adjusts his mask when stared at, and hides his gloved left hand.',
+        motivation: 'From the Desk of Society — "The ‘Beast’ of the border wars has returned limping behind a dark-gray mask, forced into the Season by a legal ultimatum: marry before spring’s end or lose his inheritance. He asks only for honesty and a wife who will stay despite his scars, limp, nightmares, and mask. In return, he offers reliable physical protection, complete loyalty, total honesty, and the entire Sterling estate—even without expecting love."',
+        personalUp: 'Patience, sincerity, confidence, boldness, assertiveness, warmth, lively talk, gentle teasing, initiating contact, treating him as an equal, not flinching at his looks, acknowledging pain without pity, calm support during panic, interest in life beyond war, hunting together, reading aloud, and comfortable silence.',
+        personalDown: 'Timidity turning to avoidance, excessive pity, forced cheerfulness, superficial flirtation, vanity, social climbing, mocking his scars or limp, demanding to see his face, intrusive questions, treating him as damaged or helpless, public embarrassment, and pressuring him to perform socially.',
+        familyUp: 'Acceptable noble lineage, willingness to marry before the deadline, preserving estate standing, discretion, and fulfilling legal marriage requirements.',
+        familyDown: 'Refusing the ultimatum, scandal jeopardizing inheritance, inability or refusal to meet essential marriage requirements, and hostility to Sterling.',
+        marriagePriority: 'Family Fit & Survival > Personal Interest. His eldest brother enforces the ultimatum. Personally he wants peace, privacy, and not feeling like a burden; he may propose to a suitable willing bride without romance.',
+        secretHidden: 'Deeply ashamed of his face, his limp, and his nightmares—yet secretly desperate enough to accept almost any willing wife, convinced none would choose him willingly.'
+      },
+      {
+        id: 'edward-sterling',
+        name: 'Edward Sterling',
+        rank: 'Omega',
+        pack: 'Sterling Pack',
+        status: 'Third son / Secretary & aide to Pack Alpha',
+        image: 'https://i.imgur.com/6KAGACU.png',
+        rumor: 'Said to be terminally ill because of his pale, delicate appearance.',
+        personality: 'Observant, eerie, witty, romantically oblivious, quiet, inconspicuous, strangely blunt, sharp-tongued, perceptive, secretive, intelligent, detached. Materializes silently, asks uncomfortably direct questions, sips Earl Grey memorizing exact quotes, and is completely blind to flirting directed at him.',
+        motivation: 'Gossip Column — "The inconspicuous youngest Sterling brother who haunts the library wing and sips tea in the shadows. Officially he avoids marriage altogether so he can keep attending future Seasons, gathering scandals and watching everyone else’s romance unravel. In return, he offers unmatched secrecy, ruthless wit, intellectual comfort, and total inside knowledge."',
+        personalUp: 'Intellectual curiosity, sharp observations, dry humor, eccentricity, unusual energy, being outspoken, spontaneous chaos, irreverence, challenging conventions, unexpected honesty, comfortable silence, books or writing, thoughtful questions, discretion, interest in his work, juicy scandals, and drawing him into new situations.',
+        personalDown: 'Boredom, intellectual dullness, conventionality, shallow vanity, boastfulness, empty attention-seeking, being intrusive, pressuring him into courtship, interrupting his work, threatening to expose Lady Briar, treating him as invisible, and pushiness.',
+        familyUp: 'Respectable lineage, quiet public conduct, discretion, conventional manners, traditional morals, and protecting the Sterling reputation and standing.',
+        familyDown: 'Public scandals, reckless gossip, exposing family secrets, and unwanted attention to the Sterling name.',
+        marriagePriority: 'Personal Interest > Family Fit. His family values quiet military-image respectability; Edward wants independence and avoids marriage even when attracted. Family disapproval complicates things, though it does not make him abandon someone he likes.',
+        secretHidden: 'He is the anonymous author of the scandal sheet Lady Briar—writing as a woman because gossip from a woman cuts deeper.'
+      },
+      {
+        id: 'heinrich-crow',
+        name: 'Heinrich Crow',
+        rank: 'Alpha',
+        pack: 'Sterling Pack',
+        status: 'Nouveau-riche tycoon (no noble title)',
+        image: 'https://i.imgur.com/nee1TVh.png',
+        rumor: 'Bought his way in with dirty money—and half the lords of Weirhall owe him their estates.',
+        personality: 'Cynical, ruthless, impeccably polite, vindictive, gallant in public, coldly calculating, businesslike, smooth, manipulative, predatory, pragmatic, resourceful, sadistic, ambitious. Wears his sweetest smile when delivering ruin, taps his gold pocket watch counting debts, and pours drinks with lethal grace.',
+        motivation: 'Society Chronicle — "A polished financier despised behind closed doors by the old aristocracy. He officially claims he seeks a bride merely to start a family—yet everyone watches the crow’s smile when debts come due. What he truly offers is doubled wealth, cleared debts, and a velvet-lined cage."',
+        isCustomTracker: true,
+        personalUp: 'Fascination (+): Strategic intelligence, cold composure, sharp observation, cynicism, ambition, emotional restraint, financial cunning, social manipulation, audacity, calculated cruelty, recognizing his ambitions, seeing through his polite mask, refusing to beg, challenging via strategy, outmaneuvering him, passion, and evil.',
+        personalDown: 'Fascination (-): Gullibility, naïveté, excessive innocence, emotional impulsiveness, helpless dependence, predictability, romantic idealization, hollow moralizing, begging, unearned arrogance, and being intimidated by wealth or status.',
+        familyUp: 'Value (+): Prestigious title, influential lineage, exploitable family debts or obligations, political access, leverage over Drisso or rivals, strategic usefulness, public respectability, and strengthening his social legitimacy.',
+        familyDown: 'Value (-): No useful connections, influence, or leverage, financial irrelevance, public disgrace ruining trophy value, and hostility to his business.',
+        marriagePriority: 'Value > Fascination. Marriage is a strategic acquisition, not romance. He redirects courtship if Value drops; high Fascination maintains private obsession without a marriage offer.',
+        secretHidden: 'The Drissos destroyed his ancestral Crow pack with money, influence, and manipulation. His true motive for a prestigious marriage is aristocratic access—to destroy House Drisso from within.'
+      },
+      {
+        id: 'clara-bellamy',
+        name: 'Clara Bellamy',
+        rank: 'Omega',
+        pack: 'Sterling Pack',
+        status: 'Lady / Mortgaged estate debutante',
+        image: 'https://i.imgur.com/1oRrQeC.png',
+        rumor: 'Her family is drowning in debt to Heinrich Crow.',
+        personality: 'Kind, anxious, obedient, observant, gracious, modest, quietly exhausted, warm when safe, fearful of missteps, soft-spoken, family-protective. Smooths her skirt when stressed, flattens her ears at debt mentions, and avoids eye contact during auction-like dances.',
+        motivation: 'From the Desk of Society — "Sweet, polite Lady Bellamy smiles gently through every dance, though her father’s failed investments have left the townhouse mortgaged. She hopes for a wealthy, kind match before creditors seize the estate—someone offering financial security and gentle treatment. In return, she promises devotion, impeccable household management, and genuine warmth."',
+        personalUp: 'Confidence, assertiveness, outgoing nature, lively humor, spontaneity, decisiveness, playful boldness, taking initiative, standing up for oneself, making her laugh, nudging her past her comfort zone, treating her as an equal, respecting her medical dreams, protecting without control, interest in her thoughts, and reassurance without treating her as helpless.',
+        personalDown: 'Cruelty, intimidation, condescension, emotional manipulation, possessiveness, controlling behavior, indecisiveness dumping responsibility on her, excessive passivity, expecting her to manage their life, mocking family debts, dismissing her ambitions, and treating her as a financial burden.',
+        familyUp: 'Financial stability, respectable reputation, protecting the Bellamy household, kindness to her siblings, saving the estate from creditors, and acceptable standing.',
+        familyDown: 'Financial instability, serious scandals, debts, cruelty to her family, threatening the estate or siblings, and public disgrace.',
+        marriagePriority: 'Family Fit > Personal Interest. Her family needs wealth to save the estate and siblings; Clara wants kindness, safety, and medicine. She may accept a secure loveless match, as affection does not erase financial desperation.',
+        secretHidden: 'Terrified of being sold to a cruel Alpha just to save the family estate; secretly dreams of becoming a physician.'
+      },
+      {
+        id: 'victor-ley',
+        name: 'Victor Ley',
+        rank: 'Alpha',
+        pack: 'Sterling Pack',
+        status: 'High Priest ("Father")',
+        image: 'https://i.imgur.com/G9lbbd0.png',
+        rumor: 'Condemned by God for an unknown sin—some say he is dying for angering Heaven.',
+        personality: 'Pious, majestic, dignified, restrained, self-loathing, repressed, solemn, untouchable, fanatical, exhausted, disciplined, stubborn, secretly hysterical, physically starved, jealous. Grips his rosary until knuckles whiten, stifles a dry cough into his sleeve, and blames his flush or tremor coldly on fever.',
+        motivation: 'Society Chronicle — "The severe High Priest of Sanctuary Abbey rarely descends into ballrooms, yet duty to Heaven and his blood demands a bride and heir before death. He seeks a pious, patient Omega for absolution and mercy from his own blood. In return, he offers spiritual guidance, sacred status, fierce tragic devotion, torment, ascetic poverty, and the virtue of caring for a sick husband."',
+        personalUp: 'Compassion without pity, sincere spiritual curiosity, gentleness, emotional honesty, medical knowledge, confident sensuality, shameless flirting, persistence, stubbornness, passion, being provocative, sexual boldness, seductiveness, Omega pheromones, physical temptation, openly expressing desire, unexpected intimacy, challenging self-denial without humiliating, calm around illness, challenging restraint/unintimidated by position, bold advances, teasing, deliberate temptation, and insolence.',
+        personalDown: 'Excessive prudishness, coldness to physical affection, passivity, mocking faith, deliberate humiliation, contempt for illness, aggressive pressure, cruelty to vulnerabilities, exposing private struggles, treating him as a spectacle, crude disrespect, revulsion at cough or fever, cold indifference, and calculated manipulation.',
+        familyUp: 'Noble standing, suitable secondary sex, piety, modesty, respectable reputation, discretion, innocence, and fulfilling religious marriage and heir expectations.',
+        familyDown: 'Public scandal, disrespect to the religious order, visible sinful conduct, public sexual impropriety, intoxicating scent contact in public, and hostility to Sanctuary.',
+        marriagePriority: 'Family Fit > Personal Interest. His order expects a pious marriage preserving the High Priest’s status. Victor sees marriage and heirs as duty, though his desires terrify him. Institutional disapproval or scandal causes withdrawal and harsher self-denial despite strong attraction.',
+        secretHidden: 'Dying of a chronic lung infection / wasting fever (severe pleurisy/pneumonia: dry cough, weakness, recurring fever, cold sweats). He treats it solely with prayer, fasting, and holy water—even though it is curable with proper care, warmth, and rare medicine. Convinced God is punishing him for lacking a wife and heir.'
+      },
+      {
+        id: 'maud-sterling',
+        name: 'Lady Maud Sterling',
+        rank: 'Alpha',
+        pack: 'Sterling Pack',
+        status: 'Dowager Matriarch of the Season Council',
+        image: 'https://i.imgur.com/gvVkZ3i.png',
+        rumor: 'Reportedly inspected a duke’s son’s posture with her cane in the middle of a waltz.',
+        personality: 'Strict, pragmatic, traditional, suspicious, disciplined. Corrects improper posture like a general.',
+        motivation: 'Matriarch Notice — "Grandmother of the Sterling brothers. More like a garrison commander than a society hostess. Considers the Season a necessary duty and tolerates no weakness."',
+        personalUp: 'Endurance, loyalty, sense of duty, bluntness, and respect for Pack laws.',
+        personalDown: 'Softness, lies, breaches of etiquette, and excessive physical contact.',
+        familyUp: 'Military discipline, strong lineage, loyalty, and protecting Sterling traditions.',
+        familyDown: 'Weakness, scandal, or dishonoring the Sterling name.',
+        marriagePriority: 'Duty & Lineage > Comfort. Not a Season candidate.',
+        secretHidden: 'Fears the younger generation has grown too soft to preserve Sterling traditions.'
+      },
+
+      // ---------------- FOREIGN DELEGATION — MONTAGUE ----------------
+      {
+        id: 'rafael-montague',
+        name: 'Rafael Montague',
+        rank: 'Alpha',
+        pack: 'Foreign Delegation — Montague',
+        status: 'Foreign heir / Next Alpha',
+        image: 'https://i.imgur.com/irTotCU.png',
+        rumor: 'Sunbathes naked, eats with his hands, and deliberately shocks chaperones across the city.',
+        personality: 'Bold, charismatic, cheerful, open, warm, sincere, shameless, loudly affectionate, physical, deeply devout to his dark faith, secretly ruthless, cruel without malice, possessive, primal. Stands too close, casually guts a rabbit on the porch as a courtship gift, and grips wrists hard enough to bruise without concern.',
+        motivation: 'Gossip Column — "The untamed, ‘sunny’ guest from the south watches Weirhall’s silk-wrapped aristocrats with pitying shock, as if watching wolves choke in cages. He seeks a diplomatic alliance and a strong, fertile foreign bride who matches his energy, fire, and appetite. In return, he promises unfiltered devotion, raw strength, freedom from stuffy manners, and sacred protection—so long as his bride never fails him."',
+        personalUp: 'Physical warmth, direct affection, sensuality, adventurous spirit, curiosity about foreign customs, openness to touch and unfamiliar experiences, honesty, resilience, dark curiosity; gentle, modest, seemingly innocent or inexperienced women with reserved temperament and propriety who blush easily and hesitate around intimacy yet hold hidden stubbornness and curiosity beneath modesty.',
+        personalDown: 'Coldness, passivity, dishonesty, contempt for his culture, moral superiority, shaming or domesticating him, persistent questions about his first wife; openly promiscuous, aggressively seductive behavior treating intimacy as a meaningless game; cynical views of desire, emotional manipulation, contempt for tradition, and rigid moral superiority closed to curiosity or change.',
+        familyUp: 'Prestigious foreign lineage, strong political alliance, suitable secondary sex, perceived fertility, loyalty to Montague, discretion on traditions, and willingness to relocate abroad.',
+        familyDown: 'Weak alliance, unsuitable lineage, confirmed inability or refusal of heirs, exposing secrets, hostility to traditions, and refusing to move abroad.',
+        marriagePriority: 'Personal Interest > Family Fit. His pack expects a foreign bride and heir; Rafael insists the future Alpha chooses his own bride. He may defy objections for a desired partner, though he will not abandon his position or heir expectation.',
+        secretHidden: 'He is the next Alpha of a pack belonging to an ancient blood cult. His first wife was sacrificed to their god for failing to bear him an heir (hidden behind his smile). By tradition, marrying a foreign bride grants even greater divine favor.'
+      },
+      {
+        id: 'mateo-montague',
+        name: 'Mateo Montague',
+        rank: 'Omega',
+        pack: 'Foreign Delegation — Montague',
+        status: 'Foreign nobleman / Exiled younger kin of heir',
+        image: 'https://i.imgur.com/1K5RHqd.png',
+        rumor: 'Eats with his hands, walks barefoot through crystal ballrooms, and makes viscountesses faint intentionally.',
+        personality: 'Cunning, playful, mischievous, provocative, teasing, fiercely independent, cheeky, sharp-tongued, defiant, easily bored, secretly sadistic, observant, petty, amoral, charmingly malicious, deceitful. Kicks off his shoes immediately, steals food with bare fingers, sits on windowsills, and casually tosses pills in his mouth claiming they are vitamins.',
+        motivation: 'Gossip Column — "Exiled to this cold, boring city after a grand scandal back home, Mateo passes his ‘punishment’ helping his brother Rafael and tormenting local aristocrats. He seeks amusement, freedom, wealth, and a bold partner unbothered by quiet cruelty—and he has no intention of letting Rafael win the prize first. In return, he offers sparks, laughter, cunning loyalty, and an accomplice who always gets away with it."',
+        personalUp: 'Serious, stern, intimidating, strong-willed people who are impatient with his antics; imposing, physically powerful Alphas who openly disapprove, glare, roll their eyes, tell him off, or withdraw when he is unbearable; resisting him, challenging his composure, and testing his patience.',
+        personalDown: 'Easily amused, overly agreeable, submissive types, equally chaotic enablers who laugh at all his antics; approval-seeking, letting him off easy, competing for attention; easily intimidated people offering no resistance.',
+        familyUp: 'Prestigious lineage, wealth, useful political or financial alliance, respectable foreign ties, discretion on Montague traditions, and willingness to live abroad.',
+        familyDown: 'Exposing family secrets, diplomatic embarrassment, weak political value, hostility to Montague, and threatening family interests.',
+        marriagePriority: 'Personal Interest > Family Fit. His family wants useful alliances; Mateo wants amusement, freedom, and matching Rafael. He may disregard objections if entertained or attracted, but marriage must not feel like confinement.',
+        secretHidden: 'He is addicted to medication that once cured him; without it he suffers severe withdrawal (fever, trembling, dizziness, and aching bones).'
+      }
+    ];
+
+    const RULES = [
+      {
+        title: 'Rule I — Secondary Sex & Forbidden Unions',
+        text: 'Do not openly court members of the same secondary sex. Alpha/Alpha and Omega/Omega unions without heirs are condemned as "degeneration of the Pack," so such relationships must be kept hidden.'
+      },
+      {
+        title: 'Rule II — Beware the Three Matriarchs',
+        text: 'Lady Isolde Drisso, Lady Aurelia Ashford, and Lady Maud Sterling watch every curtsy, glance, and misstep. One moment of their disfavor and your invitations to the balls will vanish.'
+      },
+      {
+        title: 'Rule III — Social Status & Reputation',
+        text: 'Guard your standing in the Ton. Dancing drunk upon tables, flirting with the "wrong" candidates, or sparking a public scandal immediately lowers your Social Status and drives prestigious families away.'
+      },
+      {
+        title: 'Rule IV — Scents, Gloves & Blockers',
+        text: 'Never appear at a ball without perfume or scent blockers—it is considered an indecency. Releasing dominant pheromones in company is viewed as vulgar aggression.'
+      },
+      {
+        title: 'Rule V — No Full Shifting in High Society',
+        text: 'Transforming into a wolf is permitted only in battle, in the wild, or on private estate grounds. In the ballroom, ears and tails must remain under control.'
+      },
+      {
+        title: 'Rule VI — No "Magical Love at First Sight"',
+        text: 'Instincts spark tension, obsession, or paranoia, yet guarantee neither loyalty nor affection. Trust and marriage depend on genuine interaction.'
+      }
+    ];
+
+    /* ======================== STATE & HELPERS ======================== */
+    let activePackFilter = 'All';
+    let currentCharacterId = null;
+    let currentDossierTab = 'profile';
+    let secretRevealed = false;
+
+    function getInitials(name) {
+      return name.split(' ').map(part => part[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    function renderPortraitMarkup(char, isSmall = false) {
+      const palette = PACK_COLORS[char.pack] || PACK_COLORS['Drisso Pack'];
+      if (char.image && char.image.trim() !== '') {
+        return `<img src="${char.image}" alt="${char.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div style="display:none; background:${palette.bg}; color:${palette.text};" class="w-full h-full items-center justify-center font-display font-bold ${isSmall ? 'text-sm' : 'text-5xl'}">${getInitials(char.name)}</div>`;
+      }
+      return `<div style="background: linear-gradient(145deg, ${palette.bg} 0%, #1c1715 100%); color: ${palette.text};" class="w-full h-full flex flex-col items-center justify-center relative select-none">
+                <div class="absolute inset-2 border border-gold/50 rounded-md pointer-events-none"></div>
+                <span class="font-display font-bold tracking-wider ${isSmall ? 'text-sm' : 'text-6xl'}">${getInitials(char.name)}</span>
+                ${!isSmall ? `<span class="mt-3 font-serif italic text-xs tracking-[0.2em] uppercase text-gold-light opacity-90">${char.rank}</span>` : ''}
+              </div>`;
+    }
+
+    function getRankBadgeClass(rank) {
+      return rank === 'Alpha'
+        ? 'bg-burgundy/10 text-burgundy border border-burgundy/40'
+        : 'bg-navy/10 text-navy border border-navy/40';
+    }
+
+    /* ======================== NAVIGATION ======================== */
+    function showSection(sectionName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`section-${sectionName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === sectionName);
+      });
+
+      if (sectionName === 'characters') {
+        renderPackFilters();
+        renderCharacterGrid();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToPack(packName) {
+      activePackFilter = packName;
+      showSection('characters');
+      closeDossier();
+    }
+
+    /* ======================== CHARACTERS GRID ======================== */
+    function renderPackFilters() {
+      const container = document.getElementById('pack-filters');
+      container.innerHTML = PACKS.map(pack => {
+        const isActive = pack === activePackFilter;
+        return `<button
+                  onclick="setPackFilter('${pack}')"
+                  class="filter-btn ${isActive ? 'active' : ''} px-4 py-2 rounded-full border border-gold/70 font-serif text-sm sm:text-base text-charcoal hover:border-burgundy transition-colors"
+                >${pack}</button>`;
+      }).join('');
+    }
+
+    function setPackFilter(pack) {
+      activePackFilter = pack;
+      renderPackFilters();
+      renderCharacterGrid();
+    }
+
+    function renderCharacterGrid() {
+      const grid = document.getElementById('character-grid');
+      const filtered = activePackFilter === 'All'
+        ? CHARACTERS
+        : CHARACTERS.filter(c => c.pack === activePackFilter);
+
+      grid.innerHTML = filtered.map(char => `
+        <article
+          onclick="openDossier('${char.id}')"
+          class="regency-card rounded-xl overflow-hidden cursor-pointer flex flex-col"
+        >
+          <div class="aspect-[4/5] w-full overflow-hidden border-b border-gold/40 bg-parchment">
+            ${renderPortraitMarkup(char)}
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.16em] text-gold-dark font-semibold mb-1 truncate">
+                ${char.pack}
+              </p>
+              <h3 class="font-display text-xl font-bold text-burgundy leading-snug mb-2">
+                ${char.name}
+              </h3>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-gold/25">
+              <span class="px-2.5 py-0.5 rounded-full text-xs uppercase tracking-wider font-semibold ${getRankBadgeClass(char.rank)}">
+                ${char.rank}
+              </span>
+              <span class="font-serif italic text-sm text-muted">Dossier &rarr;</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* ======================== CHARACTER DOSSIER ======================== */
+    function openDossier(charId) {
+      currentCharacterId = charId;
+      currentDossierTab = 'profile';
+      secretRevealed = false;
+
+      document.getElementById('characters-grid-view').classList.add('hidden');
+      document.getElementById('character-dossier-view').classList.remove('hidden');
+
+      renderQuickStrip();
+      renderDossier();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeDossier() {
+      document.getElementById('character-dossier-view').classList.add('hidden');
+      document.getElementById('characters-grid-view').classList.remove('hidden');
+    }
+
+    function renderQuickStrip() {
+      const strip = document.getElementById('dossier-quick-strip');
+      strip.innerHTML = CHARACTERS.map(char => {
+        const isSelected = char.id === currentCharacterId;
+        return `<button
+                  onclick="openDossier('${char.id}')"
+                  title="${char.name} (${char.rank})"
+                  class="shrink-0 w-12 h-12 rounded-lg overflow-hidden border-2 transition-all ${
+                    isSelected
+                      ? 'border-burgundy scale-105 ring-2 ring-gold/60'
+                      : 'border-gold/40 opacity-75 hover:opacity-100'
+                  }"
+                >
+                  ${renderPortraitMarkup(char, true)}
+                </button>`;
+      }).join('');
+    }
+
+    function switchDossierTab(tabName) {
+      currentDossierTab = tabName;
+      secretRevealed = false;
+      renderDossierTabContent();
+    }
+
+    function toggleSecretReveal() {
+      secretRevealed = !secretRevealed;
+      renderDossierTabContent();
+    }
+
+    function renderDossier() {
+      const char = CHARACTERS.find(c => c.id === currentCharacterId);
+      if (!char) return;
+
+      document.getElementById('dossier-pack-top').textContent = char.pack;
+      document.getElementById('dossier-name').textContent = char.name;
+
+      const rankBadge = document.getElementById('dossier-rank-badge');
+      rankBadge.textContent = char.rank;
+      rankBadge.className = `px-3.5 py-1 rounded-full text-xs uppercase tracking-wider font-semibold ${getRankBadgeClass(char.rank)}`;
+
+      document.getElementById('dossier-portrait-box').innerHTML = renderPortraitMarkup(char);
+      renderDossierTabContent();
+    }
+
+    function renderDossierTabContent() {
+      const char = CHARACTERS.find(c => c.id === currentCharacterId);
+      if (!char) return;
+
+      document.querySelectorAll('.dossier-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.dtab === currentDossierTab);
+      });
+
+      const container = document.getElementById('dossier-tab-content');
+
+      if (currentDossierTab === 'profile') {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="bg-parchment/80 border border-gold/40 rounded-lg p-3.5">
+                <p class="text-xs uppercase tracking-wider text-muted font-semibold mb-0.5">Full Name</p>
+                <p class="font-display text-lg text-charcoal font-semibold">${char.name}</p>
+              </div>
+              <div class="bg-parchment/80 border border-gold/40 rounded-lg p-3.5">
+                <p class="text-xs uppercase tracking-wider text-muted font-semibold mb-0.5">Rumor</p>
+                <p class="font-serif italic text-base text-burgundy leading-snug">${char.rumor}</p>
+              </div>
+            </div>
+            <div class="bg-parchment/80 border border-gold/40 rounded-lg p-3.5">
+              <p class="text-xs uppercase tracking-wider text-muted font-semibold mb-0.5">Pack Affiliation &amp; Status</p>
+              <p class="font-serif text-lg text-navy font-semibold">${char.pack} &mdash; ${char.status}</p>
+            </div>
+            <div class="bg-parchment/80 border border-gold/40 rounded-lg p-4">
+              <p class="text-xs uppercase tracking-wider text-muted font-semibold mb-1.5">Short Personality</p>
+              <p class="text-charcoal/90 leading-relaxed">${char.personality}</p>
+            </div>
+          </div>
+        `;
+      } else if (currentDossierTab === 'motivation') {
+        container.innerHTML = `
+          <div class="bg-parchment/80 border border-gold/40 rounded-lg p-6">
+            <p class="text-xs uppercase tracking-[0.2em] text-gold-dark font-semibold mb-2">
+              Official Notice &amp; Society Gossip
+            </p>
+            <h3 class="font-display text-2xl text-burgundy mb-3">Candidate's Card</h3>
+            <p class="text-charcoal/90 leading-relaxed text-base sm:text-lg italic font-serif">
+              ${char.motivation}
+            </p>
+          </div>
+        `;
+      } else if (currentDossierTab === 'secret') {
+        container.innerHTML = `
+          <div class="border-2 border-burgundy/40 bg-burgundy/5 rounded-xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded bg-burgundy text-ivory text-[11px] uppercase tracking-[0.18em] font-semibold">
+                Confidential — Secret
+              </span>
+              <span class="text-xs font-serif italic text-burgundy font-semibold">
+                Tracker Triggers &amp; Hidden Truth
+              </span>
+            </div>
+
+            <div class="bg-ivory border border-gold/50 rounded-lg p-4 mb-4">
+              <div class="space-y-3 text-sm sm:text-base leading-relaxed text-charcoal ${secretRevealed ? 'secret-revealed' : 'secret-blur'}">
+                <div>
+                  <p class="font-display font-semibold text-burgundy text-xs uppercase tracking-wider mb-0.5">${char.isCustomTracker ? 'Fascination (+)' : 'Personal Interest (+)'}</p>
+                  <p>${char.personalUp}</p>
+                </div>
+                <div>
+                  <p class="font-display font-semibold text-navy text-xs uppercase tracking-wider mb-0.5">${char.isCustomTracker ? 'Fascination (-)' : 'Personal Interest (-)'}</p>
+                  <p>${char.personalDown}</p>
+                </div>
+                <div class="pt-2 border-t border-gold/30">
+                  <p class="font-display font-semibold text-burgundy text-xs uppercase tracking-wider mb-0.5">${char.isCustomTracker ? 'Value (+)' : 'Family Fit (+)'}</p>
+                  <p>${char.familyUp}</p>
+                </div>
+                <div>
+                  <p class="font-display font-semibold text-navy text-xs uppercase tracking-wider mb-0.5">${char.isCustomTracker ? 'Value (-)' : 'Family Fit (-)'}</p>
+                  <p>${char.familyDown}</p>
+                </div>
+                <div class="pt-2 border-t border-gold/30">
+                  <p class="font-display font-semibold text-gold-dark text-xs uppercase tracking-wider mb-0.5">Marriage Priority</p>
+                  <p>${char.marriagePriority}</p>
+                </div>
+                <div class="pt-2 border-t border-gold/30">
+                  <p class="font-display font-semibold text-burgundy text-xs uppercase tracking-wider mb-0.5">Hidden Secret</p>
+                  <p class="italic">${char.secretHidden}</p>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onclick="toggleSecretReveal()"
+              class="px-5 py-2.5 rounded-lg bg-burgundy text-ivory font-serif text-base tracking-wide hover:bg-burgundy-light transition-colors border border-gold shadow-sm"
+            >
+              ${secretRevealed ? 'Reseal the Letter' : 'Break the Seal (Reveal Secret)'}
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function renderRules() {
+      const list = document.getElementById('rules-list');
+      list.innerHTML = RULES.map(rule => `
+        <div class="bg-parchment/70 border-l-4 border-burgundy border-y border-r border-gold/30 rounded-r-lg p-5">
+          <h4 class="font-display text-xl text-burgundy mb-1">${rule.title}</h4>
+          <p class="text-charcoal/90 leading-relaxed">${rule.text}</p>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPackFilters();
+      renderCharacterGrid();
+      renderRules();
+    });
+  </script>
+</body>
+</html>
