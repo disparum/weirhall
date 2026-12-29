@@ -450,18 +450,8 @@
                 </div>
               </div>
 
-              <!-- 3 Styled Dossier Tabs -->
-              <div class="flex flex-wrap gap-2 mb-6 border-b border-gold/30 pb-4">
-                <button onclick="switchDossierTab('profile')" data-dtab="profile" class="dossier-tab active px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-charcoal hover:border-burgundy transition-colors">
-                  1. Profile
-                </button>
-                <button onclick="switchDossierTab('motivation')" data-dtab="motivation" class="dossier-tab px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-charcoal hover:border-burgundy transition-colors">
-                  2. Candidate's Card
-                </button>
-                <button onclick="switchDossierTab('secret')" data-dtab="secret" class="dossier-tab px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-burgundy hover:border-burgundy transition-colors">
-                  3. Secret ✦
-                </button>
-              </div>
+              <!-- Styled Dossier Tabs -->
+              <div id="dossier-tabs-bar" class="flex flex-wrap gap-2 mb-6 border-b border-gold/30 pb-4"></div>
 
               <!-- Tab Content Container -->
               <div id="dossier-tab-content" class="flex-1 min-h-[240px]"></div>
@@ -640,6 +630,7 @@
       },
       {
         id: 'isolde-drisso',
+        isMatriarch: true,
         name: 'Lady Isolde Drisso',
         rank: 'Omega',
         pack: 'Drisso Pack',
@@ -647,7 +638,7 @@
         image: 'https://i.imgur.com/JMMYWdt.png',
         rumor: 'A single tilt of her gloved hand decides which estates open their doors—and which are ruined by dawn.',
         personality: 'Authoritative, calculating, elegant, prideful, ruthless. Adjusts her gloves before delivering unpleasant news.',
-        motivation: 'Matriarch Notice — "The Omega of the Drisso Pack Alpha and the most powerful woman in high society. She is not a candidate for courtship, yet her single nod decides whether the doors of the grandest estates will open to you."',
+        motivation: 'Council Chronicle — "The Omega of the Drisso Pack Alpha and the undisputed sovereign of Weirhall’s drawing rooms. She has presided over twenty-two Seasons without once losing her composure. A single approving nod from Lady Isolde opens every grand estate in the city; a moment of her silence can end a house’s standing before the week is out."',
         personalUp: 'Purity of bloodline, flawless etiquette, composure, and political usefulness to House Drisso.',
         personalDown: 'Impudence, weak blood, public scandals, and disrespect for Pack traditions.',
         familyUp: 'Impeccable lineage, dynastic strength, obedience to House Drisso, and political leverage.',
@@ -744,6 +735,7 @@
       },
       {
         id: 'aurelia-ashford',
+        isMatriarch: true,
         name: 'Lady Aurelia Ashford',
         rank: 'Alpha',
         pack: 'Ashford Pack',
@@ -751,7 +743,7 @@
         image: 'https://i.imgur.com/v4dsIUv.png',
         rumor: 'She never raises her voice—yet two rival houses vanished from her salon list after a single cup of tea.',
         personality: 'Diplomatic, cultured, perceptive, patient, quietly ambitious. Offers tea during difficult conversations.',
-        motivation: 'Matriarch Notice — "The wife of the Ashford Pack Alpha, patroness of the arts, and a diplomat with a smile upon her lips. Her favor is a ticket into the most refined salons of Weirhall."',
+        motivation: 'Council Chronicle — "Patroness of the arts, master diplomat, and wife of the Ashford Pack Alpha. Lady Aurelia never raises her voice—she simply pours another cup of tea and smiles while rearranging the balance of power. Her salon remains the most coveted invitation of the spring, where deals are sealed far more quietly than in Parliament."',
         personalUp: 'Good manners, sincerity, cultural refinement, and benefit to the independence of House Ashford.',
         personalDown: 'Vulgarity, aggressive destruction of alliances, and insincerity (she always sees right through it).',
         familyUp: 'Cultured standing, diplomatic usefulness, wealth, and preserving Ashford independence.',
@@ -849,6 +841,7 @@
       },
       {
         id: 'maud-sterling',
+        isMatriarch: true,
         name: 'Lady Maud Sterling',
         rank: 'Alpha',
         pack: 'Sterling Pack',
@@ -856,7 +849,7 @@
         image: 'https://i.imgur.com/gvVkZ3i.png',
         rumor: 'Reportedly inspected a duke’s son’s posture with her cane in the middle of a waltz.',
         personality: 'Strict, pragmatic, traditional, suspicious, disciplined. Corrects improper posture like a general.',
-        motivation: 'Matriarch Notice — "Grandmother of the Sterling brothers. More like a garrison commander than a society hostess. Considers the Season a necessary duty and tolerates no weakness."',
+        motivation: 'Council Chronicle — "Grandmother of the Sterling brothers and the closest thing Weirhall has to a garrison commander in silk. Having outlived a generation of commanders, Lady Maud treats the Season as a campaign of endurance and discipline. She tolerates neither excuses, nor slouching, nor weakness."',
         personalUp: 'Endurance, loyalty, sense of duty, bluntness, and respect for Pack laws.',
         personalDown: 'Softness, lies, breaches of etiquette, and excessive physical contact.',
         familyUp: 'Military discipline, strong lineage, loyalty, and protecting Sterling traditions.',
@@ -1100,9 +1093,30 @@
       const char = CHARACTERS.find(c => c.id === currentCharacterId);
       if (!char) return;
 
-      document.querySelectorAll('.dossier-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.dtab === currentDossierTab);
-      });
+      const tabsBar = document.getElementById('dossier-tabs-bar');
+      if (char.isMatriarch) {
+        if (currentDossierTab === 'secret') currentDossierTab = 'profile';
+        tabsBar.innerHTML = `
+          <button onclick="switchDossierTab('profile')" data-dtab="profile" class="dossier-tab ${currentDossierTab === 'profile' ? 'active' : ''} px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-charcoal hover:border-burgundy transition-colors">
+            1. Profile
+          </button>
+          <button onclick="switchDossierTab('motivation')" data-dtab="motivation" class="dossier-tab ${currentDossierTab === 'motivation' ? 'active' : ''} px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-charcoal hover:border-burgundy transition-colors">
+            2. Card
+          </button>
+        `;
+      } else {
+        tabsBar.innerHTML = `
+          <button onclick="switchDossierTab('profile')" data-dtab="profile" class="dossier-tab ${currentDossierTab === 'profile' ? 'active' : ''} px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-charcoal hover:border-burgundy transition-colors">
+            1. Profile
+          </button>
+          <button onclick="switchDossierTab('motivation')" data-dtab="motivation" class="dossier-tab ${currentDossierTab === 'motivation' ? 'active' : ''} px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-charcoal hover:border-burgundy transition-colors">
+            2. Candidate's Card
+          </button>
+          <button onclick="switchDossierTab('secret')" data-dtab="secret" class="dossier-tab ${currentDossierTab === 'secret' ? 'active' : ''} px-4 py-2 rounded-lg border border-gold/60 font-serif font-semibold text-burgundy hover:border-burgundy transition-colors">
+            3. Secret ✦
+          </button>
+        `;
+      }
 
       const container = document.getElementById('dossier-tab-content');
 
@@ -1135,7 +1149,7 @@
             <p class="text-xs uppercase tracking-[0.2em] text-gold-dark font-semibold mb-2">
               Official Notice &amp; Society Gossip
             </p>
-            <h3 class="font-display text-2xl text-burgundy mb-3">Candidate's Card</h3>
+            <h3 class="font-display text-2xl text-burgundy mb-3">${char.isMatriarch ? 'Card' : "Candidate's Card"}</h3>
             <p class="text-charcoal/90 leading-relaxed text-base sm:text-lg italic font-serif">
               ${char.motivation}
             </p>
